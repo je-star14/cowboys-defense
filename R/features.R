@@ -169,3 +169,14 @@ split_half_calibration <- function(d_a, d_b, base_a, base_b) {
 #' Empirical Bayes: pull each estimate d (noise variance v) towards mu, more the noisier it is.
 #' With tau2 = 0 everything goes to mu.
 eb_shrink <- function(d, v, mu, tau2) mu + (d - mu) * tau2 / (tau2 + v)
+
+#' One true-effect variance shared by several pools (offense and defense): the stint-weighted mean
+#' of each pool's split-half covariance. Use when the pools' reliabilities are not distinguishable,
+#' so that one side isn't pulled to the mean harder than the other on the strength of noise.
+pooled_tau2 <- function(cov_ab, n) max(sum(cov_ab * n) / sum(n), 0)
+
+#' Two-sided Fisher z test that two independent correlations are equal.
+cor_diff_p <- function(r1, n1, r2, n2) {
+  z <- (atanh(r1) - atanh(r2)) / sqrt(1 / (n1 - 3) + 1 / (n2 - 3))
+  2 * pnorm(-abs(z))
+}

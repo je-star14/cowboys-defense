@@ -1,0 +1,9 @@
+check,stints,offense_in_top25,lamb,clark,parsons,first,top_wins
+"Corrected: 1,500 on, 200 off, shared",828,11,1,2,3,CeeDee Lamb,0.315961140393931
+"1,000 on, 200 off",1332,12,1,2,3,CeeDee Lamb,0.364386249526439
+"2,000 on, 200 off",510,10,1,3,2,CeeDee Lamb,0.873068367957004
+"1,500 on, 100 off",972,9,2,1,4,Kenny Clark,0.148906075087283
+"1,500 on, 400 off",643,5,4,1,2,Kenny Clark,0.242757248749926
+Half the true-effect variance,828,11,1,2,4,CeeDee Lamb,0.168375474600488
+Double the true-effect variance,828,11,1,3,2,CeeDee Lamb,0.562472204315911
+Old method: separate by side,828,0,52,2,1,Micah Parsons,0.3823492221115
