@@ -16,7 +16,6 @@
 source(file.path("R", "analysis_helpers.R"))
 source(file.path("R", "models.R"))
 
-PARSONS <- "00-0036932"
 snaps <- readRDS(file.path(PROC, "def_plays.rds"))
 players <- readRDS(file.path("data", "raw", "players.rds"))
 ppw <- fread(file.path(OUT, "conversion_rates.csv"))$points_per_win
@@ -83,18 +82,25 @@ fwrite(lb[, .(rank, original_rank, rank_side, side, name, position, team, season
 top <- lb[rank <= 25]
 top[, lab := sprintf("%d. %s, %s (%s, %s)", rank, name, position, team, seasons_lab)]
 top[, lab := factor(lab, rev(lab))]
-top[, grp := fifelse(pid == PARSONS, "Parsons", side)]
-p <- ggplot(top, aes(wins_per_season, lab, fill = grp)) +
+BG <- "#262626"; TEAL <- "#5BC7D6"; INK <- "#F2F2F2"; MUTED <- "#A8A8A8"
+p <- ggplot(top, aes(wins_per_season, lab, fill = side)) +
   geom_col(width = 0.7) +
-  geom_text(aes(label = sprintf("%.2f", wins_per_season)), hjust = -0.15, size = 3, colour = COL_TEXT) +
-  scale_fill_manual(values = c(Parsons = COL_FOCUS, Offense = COL_ALT, Defense = COL_LEAGUE), name = NULL) +
+  geom_text(aes(label = sprintf("%.2f", wins_per_season)), hjust = -0.15, size = 3, colour = INK) +
+  scale_fill_manual(values = c(Offense = TEAL, Defense = "#FFFFFF"), breaks = c("Offense", "Defense"), name = NULL) +
   scale_x_continuous(expand = expansion(mult = c(0, 0.15))) +
   labs(title = "Non-quarterback leaderboard: wins a season added over a typical starter",
        subtitle = sprintf("Same-game on/off, 2016-2025, with the same sample-size adjustment for both sides. %d offense and %d defense stints\nqualify (1,500+ snaps on, 200+ off). %d of the top 25 play offense. The top few are too close to separate.",
                           lb[side == "Offense", .N], lb[side == "Defense", .N], top[side == "Offense", .N]),
        x = "Wins per season over a typical starter", y = NULL,
        caption = "Wins = EPA per play better than a typical starter x snaps per season / 35 points per win. On/off compares a player with his backups, so\nplayers who rarely come off (most offensive linemen) cannot qualify.") +
-  theme_proj() + theme(panel.grid.major.y = element_blank(), plot.title.position = "plot")
+  theme_proj() +
+  theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(colour = "#3A3A3A", linewidth = 0.3),
+        plot.title.position = "plot", plot.background = element_rect(fill = BG, colour = NA),
+        panel.background = element_rect(fill = BG, colour = NA), legend.background = element_rect(fill = BG, colour = NA),
+        legend.key = element_rect(fill = BG, colour = NA), legend.text = element_text(colour = INK),
+        plot.title = element_text(colour = INK), plot.subtitle = element_text(colour = MUTED),
+        plot.caption = element_text(colour = MUTED), axis.text = element_text(colour = INK),
+        axis.title = element_text(colour = MUTED))
 ggsave(file.path(OUT, "player_leaderboard_corrected.png"), p, width = 10.5, height = 7.5, dpi = 150)
 
 # ---- What holds under other choices? ---------------------------------------------------------
