@@ -1,0 +1,3 @@
+version,stints,odd_v_even_correlation
+A. Plain ridge,1214,0.444505667075546
+B. Ridge with role prior,1214,0.548348383919287

@@ -103,7 +103,27 @@ The Parsons figure of about 0.4 wins earlier in this README comes from the defen
 
 ![Top 20 defenders, adjusted](outputs/parsons_adjusted_top20.png)
 
-Full table: `outputs/player_leaderboard_corrected.csv`. Limits: on/off compares a player with his own backups, so a star with a poor backup looks better than one with a good backup. Players who almost never come off (most offensive linemen, many safeties) cannot qualify. A joint model of every player at once (ridge-regression plus-minus) is the next step.
+Full table: `outputs/player_leaderboard_corrected.csv`. Limits: on/off compares a player with his own backups, so a star with a poor backup looks better than one with a good backup. Players who almost never come off (most offensive linemen, many safeties) cannot qualify. A joint model of every player at once (ridge-regression plus-minus) is the next step; it is now done, below.
+
+### Every player in one model: ridge-regression plus-minus
+
+On/off measures a player against whoever replaced him. `R/10_ridge_plus_minus.R` instead explains every competitive snap's EPA with all 22 players on the field at once (plus the situation and season), so each backup gets his own rating from every snap he played and nobody is measured against his own backup. 277,127 snaps, 10,952 player-team stints in the model (quarterbacks included as controls, left off the leaderboard). The leaderboard keeps every non-QB stint with 1,500+ snaps (1,214), with no off-field minimum, so offensive linemen now qualify.
+
+- **How hard each player is pulled towards typical** is set by 5-fold cross-validation with whole games held out: about 5,000 snaps, one strength shared by offense and defense.
+- **Pulled towards what?** Plain ridge pulls everyone towards the league-average player, which flatters a starter whose backup is poor. Pulling each player towards what is typical for his position group and playing time predicted held-out games better (error 1.31389 v 1.31457; situation only 1.31869), so that version is used. The pull is fitted on training games only inside the cross-validation.
+- **Ratings repeat far better.** Fitted separately on odd and even games, the same players' ratings correlate 0.55 (0.44 for plain ridge), against 0.06 (defense) and 0.01 (offense) for on/off.
+
+1. **Tyreek Hill (0.63 wins a season), Harrison Smith (0.61), Davante Adams (0.60) and Travis Kelce (0.59) lead; Myles Garrett and Micah Parsons are tied at 0.52 (6th and 7th).** The top few are too close to separate.
+2. **15 of the top 25 play offense**, including tackles Ryan Ramczyk (5th) and Lane Johnson (8th), who on/off could barely rate.
+3. **Kenny Clark falls from 2nd to 45th (0.31) and CeeDee Lamb from 1st to 38th (0.33).** On the players both methods rate, the two rankings correlate 0.55.
+
+![Ridge non-QB leaderboard](outputs/player_leaderboard_ridge.png)
+
+**Why Clark falls.** Green Bay allowed 0.073 EPA a play less with Clark on the field than off. The ridge ratings split that gap: about 30% Clark himself, 5% his backups being below average, 12% other good defenders on the field with him, 10% weaker offenses faced, and 42% situation and luck. On/off gave him all of it. Parsons is the other way round: only 467 off-field snaps, so on/off pulled him in hard, while ridge uses all 2,555 of his snaps (`outputs/onoff_gap_split_ridge.csv`, `outputs/backups_ridge.csv`).
+
+**Tested and not used: a pull based on each player's own stats.** `R/11_ridge_stats_prior.R` adds credited stats per snap to the pull (sacks, QB hits, tackles for loss, passes defensed, interceptions and forced fumbles; targets, receiving EPA, carries and rushing EPA), the usual way to separate players who are always on the field together. On the same held-out games it did no better (1.31389 v 1.31389) and repeated slightly worse (0.54 v 0.55), largely because receiving and rushing EPA are already part of the EPA being predicted. It mainly pushed receivers up, so the position-and-playing-time version stays.
+
+Limits: players who are almost always on the field together share credit evenly; players with short stints (for example Prince Amukamara, 10th on 2,081 snaps) are the least certain; the 5,000-snap strength was chosen with all games, and the position pull is shared by both halves, which flatters the odd v even figure slightly. Full table: `outputs/player_leaderboard_ridge.csv`.
 
 ## Data
 
@@ -201,7 +221,7 @@ By season in Dallas, the same-game EPA gap was -0.20, -0.19 and -0.30 in 2021-23
 The raw figure is mostly noise and selection: a defender's on/off gap in his odd-numbered games barely predicts it in his even-numbered games (correlation 0.06), so the sample-size adjustment pulls it most of the way back to the typical starter. A four-win edge rusher would also be far outside anything else in the data. The Dallas team change is an outer bound: it also includes coaching changes, other departures and the 2024 slide that happened with him on the roster. The 2024 to 2025-26 change (1.5 wins) is the cleanest team-level "before and after" and sits above the cautious on/off figure. Green Bay's change runs the wrong way for a big Parsons effect, though their 2026 rebound (11th) comes without participation data to check who was on the field.
 
 ## Limitations
-- **On/off is not a full player model.** It compares Parsons with whoever replaced him. A model with every defender at once (adjusted plus-minus with ridge regression) would separate him from the teammates who rotate with him. That is the main "with more time" step.
+- **On/off is not a full player model.** It compares Parsons with whoever replaced him. For the league leaderboard this is now handled by ridge-regression plus-minus (`R/10_ridge_plus_minus.R`). The Dallas questions keep on/off, because "what did Dallas lose without him" includes the backups who replaced him.
 - **2026 has no participation data**, so Green Bay 2026 is team-level only, and the 2026 Dallas season is 12 games.
 - **EPA is not opponent-adjusted inside the win model.** The defence ranks adjusted for offences faced are reported alongside and tell the same story (Dallas 32nd in both 2025 and 2026).
 - **The win model treats games as independent** and uses actual offensive EPA. Some of a bad defence's cost may show up in the offence (more possessions, chasing games), which this model gives to the offence.
@@ -228,6 +248,8 @@ From the project folder. Downloads data on first run (a few minutes), then runs 
 | `R/07_player_leaderboard.R` | Non-QB on/off leaderboard, offence and defence (first version) |
 | `R/08_extra_charts.R` | Close-up, heavy-lifting, pressure and leaderboard charts |
 | `R/09_leaderboard_correction.R` | Corrected leaderboard, the evidence for the fix, and the sensitivity re-runs |
+| `R/10_ridge_plus_minus.R` | Ridge-regression plus-minus leaderboard, cross-validation, odd v even check, Clark and Parsons gap split (about 20 minutes) |
+| `R/11_ridge_stats_prior.R` | Tests a stats-based pull against the position pull (downloads credited stats on first run; about 20 minutes) |
 
 **Not done yet:** GitHub repo with pull requests and CI, and the Vercel dashboard.
 
