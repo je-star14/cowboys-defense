@@ -115,3 +115,13 @@ test_that("eb_shrink pulls noisy estimates further towards the prior mean", {
   expect_equal(eb_shrink(c(1, 1), c(1, 3), 0, 1), c(0.5, 0.25))
   expect_equal(eb_shrink(2, 1, 1, 0), 1)
 })
+
+test_that("pooled_tau2 is the stint-weighted mean covariance, floored at 0", {
+  expect_equal(pooled_tau2(c(4, 1), c(1, 2)), 2)
+  expect_equal(pooled_tau2(c(-4, 1), c(1, 1)), 0)
+})
+
+test_that("cor_diff_p separates equal from clearly different correlations", {
+  expect_equal(cor_diff_p(0.3, 100, 0.3, 200), 1)
+  expect_lt(cor_diff_p(0.8, 200, 0.1, 200), 0.001)
+})

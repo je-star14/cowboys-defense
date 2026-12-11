@@ -76,16 +76,34 @@ The pressure gap held in four of five seasons (32% v 20% in 2021, 33% v 24% in 2
 
 The same method (same-game on/off, situation controlled, adjusted for sample size) applied to every non-QB with 1,500+ snaps on and 200+ off with one team, offence and defence, 2016-2025. Wins per season = EPA per play better than a typical starter, times snaps per season, divided by 35 points per win.
 
-1. **Parsons is joint 1st of 828 stints, with Kenny Clark (Green Bay), at about 0.38 wins a season.** Per play he is 7th (`parsons_adjusted_top20.png`); per season he moves up because he played so many snaps.
-2. **The whole top 25 is defence**, mostly pass rushers and interior linemen: Chris Jones, Javon Hargrave, Myles Garrett, DeMarcus Lawrence, Trey Hendrickson, Nick Bosa, T.J. Watt.
-3. **Offensive players barely register.** The best is CeeDee Lamb (60th, 0.12 wins a season). Offensive on/off is even noisier than defensive (odd v even game correlation 0.01), so the adjustment pulls everyone close to zero. That does not mean receivers don't matter; it means this test can't see it.
-4. **No non-QB is reliably worth more than about half a win a season by this test.** That is the honest ceiling of on/off with this much noise, and it is why "1.5 wins from one edge rusher" is unlikely, even for the best one in the data.
+1. **CeeDee Lamb (0.32 wins a season), Kenny Clark (0.29, Green Bay) and Micah Parsons (0.28, Dallas) lead 782 players (828 player-team stints).** The order is too close to call.
+2. **11 of the top 25 play offense**, led by Lamb, Tyreek Hill, Mark Andrews, Mike Evans and Julio Jones. The defenders are mostly pass rushers and interior linemen.
+3. **The top three hold up; the sizes don't.** Across seven versions (different snap cutoffs, half and double the true-effect variance) Lamb, Clark and Parsons are always in the top 4, and 5 to 12 of the top 25 play offense. The leader's value ranges from 0.15 to 0.87 wins, so read the ranking, not the exact wins (`outputs/leaderboard_sensitivity.csv`).
 
-![Non-QB leaderboard](outputs/player_leaderboard.png)
+![Corrected non-QB leaderboard](outputs/player_leaderboard_corrected.png)
+
+#### Correction: why the first version was all defenders
+
+The first version (`R/07_player_leaderboard.R`, [original chart](outputs/player_leaderboard.png)) had 25 defenders in the top 25 and Lamb 60th. Feedback that untuned all-in-one metrics often skew towards defense prompted a check, and it was right. The original script is unchanged; `R/09_leaderboard_correction.R` has the check and the fix.
+
+- **What went wrong:** every player's gap is pulled towards the average, because small samples are noisy. The strength of that pull was estimated separately for offense and defense, and offense was pulled in much harder.
+- **Why it wasn't justified:** the odd v even game correlations behind the two strengths can't be told apart (p = 0.53).
+- **The fix:** one shared strength for both sides.
+
+| | Defense | Offense |
+|---|---|---|
+| Spread of raw gaps (SD, EPA per play) | 0.046 | 0.046 |
+| Odd v even game correlation | 0.06 | 0.01 |
+| Spread after the original adjustment | 0.0060 | 0.0019 |
+| Spread after the corrected adjustment | 0.0045 | 0.0046 |
+| Players in the top 25, original | 25 | 0 |
+| Players in the top 25, corrected | 14 | 11 |
+
+The Parsons figure of about 0.4 wins earlier in this README comes from the defenders-only comparison, which uses the defenders' own adjustment.
 
 ![Top 20 defenders, adjusted](outputs/parsons_adjusted_top20.png)
 
-Full table: `outputs/player_leaderboard.csv`. Limits: on/off compares a player with his own backups, so a star with a poor backup looks better than one with a good backup. Players who almost never come off (most offensive linemen, many safeties) cannot qualify. A joint model of every player at once (ridge-regression plus-minus) is the next step.
+Full table: `outputs/player_leaderboard_corrected.csv`. Limits: on/off compares a player with his own backups, so a star with a poor backup looks better than one with a good backup. Players who almost never come off (most offensive linemen, many safeties) cannot qualify. A joint model of every player at once (ridge-regression plus-minus) is the next step.
 
 ## Data
 
@@ -194,7 +212,7 @@ The raw figure is mostly noise and selection: a defender's on/off gap in his odd
 ```
 Rscript R/run_all.R
 ```
-From the project folder. Downloads data on first run (a few minutes), then runs every script and the 37 `testthat` checks (about 5 minutes after the download). Outputs go to `outputs/`, and `outputs/run_log.txt` has the full log.
+From the project folder. Downloads data on first run (a few minutes), then runs every script and the 41 `testthat` checks (about 5 minutes after the download). Outputs go to `outputs/`, and `outputs/run_log.txt` has the full log.
 
 | Script | Does |
 |---|---|
@@ -207,8 +225,9 @@ From the project folder. Downloads data on first run (a few minutes), then runs 
 | `R/04_league_onoff.R` | Every defender's on/off and the sample-size adjustment |
 | `R/05_parsons_points.R` | Team before/after, points and wins per season, heavy-lifting table |
 | `R/06_charts.R` | Charts |
-| `R/07_player_leaderboard.R` | Non-QB on/off leaderboard, offence and defence |
+| `R/07_player_leaderboard.R` | Non-QB on/off leaderboard, offence and defence (first version) |
 | `R/08_extra_charts.R` | Close-up, heavy-lifting, pressure and leaderboard charts |
+| `R/09_leaderboard_correction.R` | Corrected leaderboard, the evidence for the fix, and the sensitivity re-runs |
 
 **Not done yet:** GitHub repo with pull requests and CI, and the Vercel dashboard.
 
