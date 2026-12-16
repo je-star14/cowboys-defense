@@ -1,4 +1,4 @@
-# Fetch nflverse data for the Cowboys defence project.
+# Fetch nflverse data for the Cowboys defense project.
 # Outputs (data/raw/): pbp_2016_2026.rds (play-by-play, needed columns only),
 # participation_2016_2025.rds (players on the field per play), players.rds (ids and names).
 # load_participation() has no 2026 file yet, so on/off splits stop at 2025.

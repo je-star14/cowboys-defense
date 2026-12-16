@@ -1,6 +1,6 @@
-# Question 2, part 2: team defences before and after Parsons moved, and his effect in points
+# Question 2, part 2: team defenses before and after Parsons moved, and his effect in points
 # and wins per season.
-# Outputs: defence_by_season.csv (DAL and GB 2019-2026), before_after.csv, parsons_value.csv
+# Outputs: defense_by_season.csv (DAL and GB 2019-2026), before_after.csv, parsons_value.csv
 
 source(file.path("R", "analysis_helpers.R"))
 ts <- fread(file.path(OUT, "team_season_wins.csv"))
@@ -18,7 +18,7 @@ ts <- merge(ts, dp[, .(season, team, def_plays)], by = c("season", "team"))
 dfs <- ts[team %in% c("DAL", "GB") & season >= 2019,
           .(team, season, games, def_epa_pp, def_rank, def_epa_adj, def_adj_rank, pa_pg = pa / games, def_plays)]
 dfs[, parsons := (team == "DAL" & season %in% PARSONS_DAL) | (team == "GB" & season >= 2025)]
-fwrite(dfs, file.path(OUT, "defence_by_season.csv"))
+fwrite(dfs, file.path(OUT, "defense_by_season.csv"))
 print(dfs)
 
 # Before / after, per play and over a 17-game season of plays.

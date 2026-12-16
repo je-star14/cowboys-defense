@@ -9,7 +9,7 @@ add_situation <- function(d) {
            score_c = pmax(pmin(score_differential, 21), -21), qtr_f = factor(pmin(qtr, 5)),
            wp_c = fifelse(is.na(wp), 0.5, wp), late_half = as.integer(half_seconds_remaining <= 120))]
   # Snap number within the drive: rotation snaps come late in long drives, which are drives the
-  # defence is already losing, so leaving this out would make every off-field snap look worse.
+  # defense is already losing, so leaving this out would make every off-field snap look worse.
   setorder(d, game_id, play_id)
   d[, drive_play := seq_len(.N), by = .(game_id, fixed_drive)]
   d[, log_drive_play := log(drive_play)]
@@ -19,7 +19,7 @@ add_situation <- function(d) {
 SITUATION <- "down_f + log_togo + field_bin + score_c + qtr_f + wp_c + late_half + log_drive_play"
 
 #' On/off effect from a linear model. type: "raw" (on only), "controls" (situation + opponent
-#' offence quality), "within" (situation + game fixed effects, so each game is compared with
+#' offense quality), "within" (situation + game fixed effects, so each game is compared with
 #' itself). Returns the coefficient on `on` (on minus off, same units as the outcome).
 onoff_fit <- function(d, outcome, type = c("within", "controls", "raw")) {
   type <- match.arg(type)

@@ -1,4 +1,4 @@
-# Feature code for the Cowboys defence project. Pure functions, imported by the analysis
+# Feature code for the Cowboys defense project. Pure functions, imported by the analysis
 # scripts and by tests/testthat. Nothing in here reads or writes files.
 
 suppressPackageStartupMessages(library(data.table))
@@ -19,7 +19,7 @@ ST_TYPES <- c("kickoff", "punt", "field_goal", "extra_point")
 # Play classification
 # --------------------------------------------------------------------------------------------
 
-#' "offence" for scrimmage passes and runs (kneels, spikes, two-point tries and no-plays out),
+#' "offense" for scrimmage passes and runs (kneels, spikes, two-point tries and no-plays out),
 #' "special_teams" for kicks, "other" for everything else. special_teams_play is missing on
 #' some kicks (for example blocked field goals), so play_type is checked as well.
 classify_play <- function(play_type, special_teams_play, qb_kneel = 0, qb_spike = 0,
@@ -29,23 +29,23 @@ classify_play <- function(play_type, special_teams_play, qb_kneel = 0, qb_spike 
   st <- (!is.na(play_type) & play_type %in% ST_TYPES) | z(special_teams_play) == 1
   off <- !st & !is.na(play_type) & play_type %in% c("pass", "run") &
     z(qb_kneel) == 0 & z(qb_spike) == 0 & z(two_point_attempt) == 0
-  fifelse(st, "special_teams", fifelse(off, "offence", "other"))
+  fifelse(st, "special_teams", fifelse(off, "offense", "other"))
 }
 
 # --------------------------------------------------------------------------------------------
 # Team-game table
 # --------------------------------------------------------------------------------------------
 
-#' One row per team per game: offensive EPA (sum and plays), EPA allowed by the defence
-#' (from the opposing offence's side, so higher = worse defence), special-teams EPA from the
+#' One row per team per game: offensive EPA (sum and plays), EPA allowed by the defense
+#' (from the opposing offense's side, so higher = worse defense), special-teams EPA from the
 #' team's side, points, result and home flag. Needs a `kind` column from classify_play().
 #' win is 1 / 0.5 (tie) / 0.
 team_game_table <- function(pbp) {
   p <- as.data.table(pbp)[!is.na(epa) & !is.na(posteam) & posteam != ""]
-  off <- p[kind == "offence", .(off_epa = sum(epa), off_plays = .N,
+  off <- p[kind == "offense", .(off_epa = sum(epa), off_plays = .N,
                                 off_success = sum(success, na.rm = TRUE)),
            by = .(game_id, team = posteam)]
-  def <- p[kind == "offence", .(def_epa = sum(epa), def_plays = .N,
+  def <- p[kind == "offense", .(def_epa = sum(epa), def_plays = .N,
                                 def_success = sum(success, na.rm = TRUE)),
            by = .(game_id, team = defteam)]
   # Special teams from each side: posteam EPA counts for the receiving/kicking posteam,
@@ -68,7 +68,7 @@ team_game_table <- function(pbp) {
 }
 
 #' Leave-one-out mean within groups: for each row, (group sum - own value) / (group n - own n).
-#' Used for opponent offence quality excluding the game being rated. NA when nothing is left.
+#' Used for opponent offense quality excluding the game being rated. NA when nothing is left.
 loo_mean <- function(x, n, group) {
   d <- data.table(x = x, n = n, g = group)
   d[, `:=`(sx = sum(x), sn = sum(n)), by = g]
@@ -112,7 +112,7 @@ on_field <- function(defense_players, player_id) {
   out
 }
 
-#' Competitive snap: offence win probability between lo and hi and not a kneel situation.
+#' Competitive snap: offense win probability between lo and hi and not a kneel situation.
 #' Used to drop garbage time from on/off comparisons.
 competitive <- function(wp, lo = 0.05, hi = 0.95) !is.na(wp) & wp >= lo & wp <= hi
 
@@ -124,18 +124,18 @@ wins_per_point <- function(wins, games, pf, pa) {
   unname(coef(lm(w17 ~ pd17))[2])
 }
 
-#' Win chance against a defence drawn from a distribution of game performances rather than
-#' one fixed value. lp_rest: linear predictor with the defence term left out (one per game);
-#' beta: defence coefficient; draws: defensive EPA-allowed values for an average defence.
+#' Win chance against a defense drawn from a distribution of game performances rather than
+#' one fixed value. lp_rest: linear predictor with the defense term left out (one per game);
+#' beta: defense coefficient; draws: defensive EPA-allowed values for an average defense.
 #' Returns one probability per game: mean over draws of plogis(lp_rest + beta * draw).
 p_vs_draws <- function(lp_rest, beta, draws) {
   vapply(lp_rest, function(l) mean(plogis(l + beta * draws)), numeric(1))
 }
 
-#' Game-by-game performances of a league-average defence: each team-game's EPA allowed minus
+#' Game-by-game performances of a league-average defense: each team-game's EPA allowed minus
 #' that team's season mean, plus the league season mean. Keeps game-to-game swings, removes
 #' differences in team quality.
-average_defence_draws <- function(def_epa, team, season) {
+average_defense_draws <- function(def_epa, team, season) {
   d <- data.table(x = def_epa, t = team, s = season)
   d[, x - mean(x), by = .(t, s)]$V1 + d[, mean(x), by = s][match(d$s, s)]$V1
 }

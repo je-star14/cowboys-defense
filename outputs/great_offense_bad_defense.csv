@@ -1,4 +1,4 @@
-rank_among_top8_offences,season,team,games,wins,offence_wins,model_wins,gap_offence_v_actual,gap_per17,wins_lost_to_defence,off_rank,def_rank,gap_rank
+rank_among_top8_offenses,season,team,games,wins,offense_wins,model_wins,gap_offense_v_actual,gap_per17,wins_lost_to_defense,off_rank,def_rank,gap_rank
 1,2026,DAL,12,5,8.5711326552843,4.97388378124377,3.5711326552843,5.05910459498609,3.59724887404053,4,31,2
 2,2016,NO,16,7,10.381640141665,7.59395677351707,3.38164014166498,3.59299265051904,2.78768336814791,4,27,18
 3,2025,DAL,17,7.5,10.703382527706,6.71480492602211,3.20338252770604,3.20338252770604,3.98857760168393,6,32,25

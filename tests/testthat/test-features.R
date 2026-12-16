@@ -1,18 +1,18 @@
 source(file.path("..", "..", "R", "features.R"))
 
-test_that("classify_play separates offence, special teams and other", {
+test_that("classify_play separates offense, special teams and other", {
   pt <- c("pass", "run", "field_goal", "punt", "no_play", "qb_kneel", "run", "pass", NA)
   st <- c(0, 0, NA, 1, 0, 0, 0, 0, NA)   # blocked FG with special_teams_play missing
   kneel <- c(0, 0, 0, 0, 0, 1, 0, 0, 0)
   two <- c(0, 0, 0, 0, 0, 0, 1, 0, 0)
   spike <- c(0, 0, 0, 0, 0, 0, 0, 1, 0)
   expect_equal(classify_play(pt, st, kneel, spike, two),
-               c("offence", "offence", "special_teams", "special_teams", "other",
+               c("offense", "offense", "special_teams", "special_teams", "other",
                  "other", "other", "other", "other"))
 })
 
 test_that("classify_play treats NA flags as 0", {
-  expect_equal(classify_play(c("pass", "run"), NA, NA, NA, NA), c("offence", "offence"))
+  expect_equal(classify_play(c("pass", "run"), NA, NA, NA, NA), c("offense", "offense"))
 })
 
 toy_pbp <- function() {
@@ -23,7 +23,7 @@ toy_pbp <- function() {
              defteam = c("NYG", "NYG", "DAL", "DAL", "NYG"),
              epa = c(0.5, -0.2, 1.0, 0.3, 0.4),
              success = c(1, 0, 1, 1, NA),
-             kind = c("offence", "offence", "offence", "offence", "special_teams"))
+             kind = c("offense", "offense", "offense", "offense", "special_teams"))
 }
 
 test_that("team_game_table sums EPA by side, signs special teams, sets result", {
@@ -40,7 +40,7 @@ test_that("team_game_table sums EPA by side, signs special teams, sets result", 
 })
 
 test_that("team_game_table gives 0 special teams EPA when there are no kicks, and ties 0.5", {
-  p <- toy_pbp()[kind == "offence"][, `:=`(home_score = 21, away_score = 21, result = 0)]
+  p <- toy_pbp()[kind == "offense"][, `:=`(home_score = 21, away_score = 21, result = 0)]
   tg <- team_game_table(p)
   expect_equal(tg$st_epa, c(0, 0))
   expect_equal(tg$win, c(0.5, 0.5))
@@ -88,9 +88,9 @@ test_that("p_vs_draws averages over draws and equals plogis for a single draw", 
   expect_equal(p_vs_draws(0, -1, c(-2, 2)), 0.5)
 })
 
-test_that("average_defence_draws removes team means and keeps the league mean", {
+test_that("average_defense_draws removes team means and keeps the league mean", {
   x <- c(1, 3, 10, 14)   # team A mean 2, team B mean 12, league mean 7
-  out <- average_defence_draws(x, c("A", "A", "B", "B"), 2025)
+  out <- average_defense_draws(x, c("A", "A", "B", "B"), 2025)
   expect_equal(out, c(6, 8, 5, 9))
   expect_equal(mean(out), 7)
 })

@@ -1,9 +1,9 @@
 # Every defender's on/off gap, measured the same way as Parsons, 2016-2025.
-# Why: off-field snaps are never random (rotation late in long drives, tired defences), so even
+# Why: off-field snaps are never random (rotation late in long drives, tired defenses), so even
 # an average starter shows an on/off gap. Comparing Parsons with the league's starters cancels
 # the bias they all share, and the split-half calibration says how much of each gap is noise.
 # Method: EPA residual after situation (down, distance, field, score, clock, WP, snap in drive),
-# demeaned within each team-game, competitive snaps only (offence WP 5-95%). Each player's gap is
+# demeaned within each team-game, competitive snaps only (offense WP 5-95%). Each player's gap is
 # on minus off within the games he played. Gaps are adjusted for sample size (empirical Bayes,
 # prior = the average starter's gap, noise scale from odd v even games).
 # Outputs: league_onoff_stints.csv, league_onoff_seasons.csv, onoff_calibration.csv,

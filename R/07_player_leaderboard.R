@@ -1,4 +1,4 @@
-# Leaderboard: non-quarterback players, offence and defence, by wins added per season over a
+# Leaderboard: non-quarterback players, offense and defense, by wins added per season over a
 # typical starter, from same-game on/off adjusted for sample size. Player-team stints 2016-2025.
 # Wins per season = EPA per play better than a typical starter x snaps per season / points per win.
 # Outputs: player_leaderboard.csv (every qualifying stint), leaderboard_calibration.csv
@@ -19,14 +19,14 @@ count_all <- function(col, team_col) {
 }
 
 sides <- list(
-  list(side = "Defence", team = "defteam", col = "defense_players", sign = -1),
-  list(side = "Offence", team = "posteam", col = "offense_players", sign = 1))
+  list(side = "Defense", team = "defteam", col = "defense_players", sign = -1),
+  list(side = "Offense", team = "posteam", col = "offense_players", sign = 1))
 res <- list(); cals <- list()
 for (s in sides) {
   d <- comp[!is.na(get(s$col)) & get(s$col) != ""]
   lo <- league_onoff(d, s$team, s$col)
   t <- merge(lo$table, count_all(s$col, s$team), by = c("pid", "team"), all.x = TRUE)
-  # Positive = better for his team on both sides (defence gaps are EPA allowed, so flipped).
+  # Positive = better for his team on both sides (defense gaps are EPA allowed, so flipped).
   t[, `:=`(side = s$side, epa_better = s$sign * vs_typical, raw_epa_better = s$sign * (gap - lo$cal$typical_gap))]
   res[[s$side]] <- t
   cals[[s$side]] <- lo$cal[, side := s$side]

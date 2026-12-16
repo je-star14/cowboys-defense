@@ -37,7 +37,7 @@ for (st in stints) {
   comp <- inplay[competitive(wp)]
   versions <- list(
     list(name = "1 Raw: on v off, every snap", data = x, type = "raw"),
-    list(name = "2 Situation + opponent offence, every snap", data = x, type = "controls"),
+    list(name = "2 Situation + opponent offense, every snap", data = x, type = "controls"),
     list(name = "3 Same game only (games he played) + situation", data = inplay, type = "within"),
     list(name = "4 Same game + situation, competitive snaps (main)", data = comp, type = "within"))
   for (v in versions) for (o in names(OUTCOMES)) {
