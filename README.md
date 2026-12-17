@@ -87,7 +87,7 @@ The same method (same-game on/off, situation controlled, adjusted for sample siz
 The first version (`R/07_player_leaderboard.R`, [original chart](outputs/player_leaderboard.png)) had 25 defenders in the top 25 and Lamb 60th. Feedback that untuned all-in-one metrics often skew towards defense prompted a check, and it was right. The original script is unchanged; `R/09_leaderboard_correction.R` has the check and the fix.
 
 - **What went wrong:** every player's gap is pulled towards the average, because small samples are noisy. The strength of that pull was estimated separately for offense and defense, and offense was pulled in much harder.
-- **Why it wasn't justified:** the odd v even game correlations behind the two strengths can't be told apart (p = 0.53).
+- **Why it wasn't justified:** the odd v even game correlations behind the two strengths were both close to zero (0.06 for defense, 0.01 for offense), too small and too similar to justify treating the two sides differently.
 - **The fix:** one shared strength for both sides.
 
 | | Defense | Offense |
