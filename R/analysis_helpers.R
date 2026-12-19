@@ -5,14 +5,10 @@ suppressPackageStartupMessages({
   library(ggplot2)
 })
 source(file.path("R", "features.R"))
+source(file.path("R", "config.R"))   # SEASONS, FOCUS, PARSONS_DAL, paths and thresholds from config.yml
 
-OUT <- "outputs"
-PROC <- file.path("data", "processed")
 dir.create(OUT, showWarnings = FALSE)
 dir.create(PROC, showWarnings = FALSE, recursive = TRUE)
-SEASONS <- 2016:2026
-FOCUS <- 2025:2026
-PARSONS_DAL <- 2021:2024
 
 # Palette (dataviz reference instance): blue = Dallas / Parsons, orange = second series, grey = league.
 COL_FOCUS <- "#257de0"; COL_ALT <- "#f47230"; COL_LEAGUE <- "#9a9a9a"; COL_TEXT <- "#191919"

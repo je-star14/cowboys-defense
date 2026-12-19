@@ -23,12 +23,11 @@ source(file.path("R", "models.R"))
 suppressPackageStartupMessages({ library(Matrix); library(glmnet) })
 
 snaps <- readRDS(file.path(PROC, "def_plays.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+players <- readRDS(PLAYERS_FILE)
 ppw <- fread(file.path(OUT, "conversion_rates.csv"))$points_per_win
 onoff <- fread(file.path(OUT, "player_leaderboard_corrected.csv"))
-PARSONS <- "00-0036932"
 
-d <- snaps[competitive(wp) & !is.na(epa) & nzchar(offense_players) & nzchar(defense_players)]
+d <- snaps[competitive(wp, WP_LO, WP_HI) & !is.na(epa) & nzchar(offense_players) & nzchar(defense_players)]
 d <- d[complete.cases(d[, .(down_f, log_togo, field_bin, score_c, qtr_f, wp_c, late_half, log_drive_play)])]
 d[, row := .I]
 cat("Plays:", nrow(d), "\n")
@@ -75,7 +74,7 @@ role_prior <- function(beta, w) {
 mse <- function(a, b) mean((a - b)^2)
 
 # ---- Cross-validation: whole games held out ------------------------------------------------------
-set.seed(2026)
+set.seed(SEED)
 games <- unique(d$game_id)
 fold <- sample(rep(1:5, length.out = length(games)))[match(d$game_id, games)]
 lam_order <- sort(PLAYS, decreasing = TRUE)
@@ -141,7 +140,7 @@ gi <-unique(d[, .(game_id, season, week)])[order(season, week, game_id)][, parit
 par <- gi$parity[match(d$game_id, gi$game_id)]
 rel <- rbindlist(lapply(list(list("A. Plain ridge", bestA, FALSE), list("B. Ridge with role prior", bestB, TRUE)), function(v) {
   o <- fit_once(which(par == 1), v[[2]], v[[3]])$beta; e <- fit_once(which(par == 0), v[[2]], v[[3]])$beta
-  q <- stints$on_n >= 1500 & stints$group != "QB"
+  q <- stints$on_n >= MIN_ON & stints$group != "QB"
   data.table(version = v[[1]], stints = sum(q), odd_v_even_correlation = cor(o[q], e[q]))
 }))
 fwrite(rel, file.path(OUT, "ridge_reliability.csv"))
@@ -153,7 +152,7 @@ n <- rbind(snaps[nzchar(offense_players), .(pid = unlist(strsplit(offense_player
 n <- n[, .N, by = .(side, pid, team, season)][, .(snaps_per_season = mean(N), first = min(season), last = max(season)), by = .(side, pid, team)]
 stints <- merge(stints, n, by = c("side", "pid", "team"), all.x = TRUE)
 est <- if (use_prior) "role" else "plain"
-lb <- stints[on_n >= 1500 & group != "QB"]
+lb <- stints[on_n >= MIN_ON & group != "QB"]
 # Typical starter = the average qualifying stint on that side, as in 07/09.
 lb[, epa_better := get(est) - mean(get(est)), by = side]
 lb[, wins_per_season := epa_better * snaps_per_season / ppw]

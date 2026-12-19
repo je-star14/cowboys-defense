@@ -22,7 +22,7 @@ fwrite(dfs, file.path(OUT, "defense_by_season.csv"))
 print(dfs)
 
 # Before / after, per play and over a 17-game season of plays.
-plays17 <- ts[season < 2026, mean(def_plays / games) * 17]
+plays17 <- ts[season < max(SEASONS), mean(def_plays / games) * 17]
 ba <- rbind(
   dfs[team == "DAL", .(team = "DAL", period = fifelse(season %in% PARSONS_DAL, "With Parsons (2021-24)",
                                                       fifelse(season >= 2025, "After (2025-26)", "Before (2019-20)")),
@@ -66,8 +66,7 @@ print(val)
 # ---- How much heavy lifting? Dallas 2021-24 with and without his share --------------------------
 # Competitive snaps, all teams, EPA allowed per play. "Without his adjusted effect" adds back the
 # 0.017 EPA per play on the share of snaps he played, then re-ranks Dallas among 32 teams.
-PARSONS <- "00-0036932"
-dp <- readRDS(file.path(PROC, "def_plays.rds"))[competitive(wp)]
+dp <- readRDS(file.path(PROC, "def_plays.rds"))[competitive(wp, WP_LO, WP_HI)]
 team_s <- dp[, .(epa_pp = mean(epa)), by = .(season, defteam)]
 lg <- dp[, .(league = mean(epa)), by = season]
 dal <- dp[defteam == "DAL" & season %in% PARSONS_DAL][, on := on_field(defense_players, PARSONS)]

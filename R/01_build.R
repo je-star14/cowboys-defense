@@ -2,7 +2,7 @@
 # Outputs (data/processed/): plays.rds (scrimmage plays with context), team_games.rds.
 
 source(file.path("R", "analysis_helpers.R"))
-pbp <- readRDS(file.path("data", "raw", "pbp_2016_2026.rds"))
+pbp <- readRDS(PBP_FILE)
 pbp[, kind := classify_play(play_type, special_teams_play, qb_kneel, qb_spike, two_point_attempt)]
 
 tg <- team_game_table(pbp)

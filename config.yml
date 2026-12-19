@@ -1,0 +1,21 @@
+# Settings for the whole pipeline. Change a value here, not inside the scripts.
+# Read by R/config.R, which every script sources.
+default:
+  seasons:
+    first: 2016
+    last: 2026                 # play-by-play (2026 is the season in progress)
+    last_participation: 2025   # nflverse has no 2026 participation file yet
+  focus_seasons: [2025, 2026]  # the Dallas seasons the headline question is about
+  parsons:
+    id: "00-0036932"
+    dallas_first: 2021
+    dallas_last: 2024
+  competitive_wp: [0.05, 0.95] # offense win probability range kept as competitive snaps
+  stint_min_snaps:
+    min_on: 1500                   # snaps on the field for a player-team stint to qualify
+    min_off: 200                   # snaps off the field (on/off only)
+  seed: 2026
+  paths:
+    raw: data/raw
+    processed: data/processed
+    outputs: outputs

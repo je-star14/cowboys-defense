@@ -5,10 +5,9 @@
 
 source(file.path("R", "analysis_helpers.R"))
 source(file.path("R", "models.R"))
-PARSONS <- "00-0036932"
 
-plays <- readRDS(file.path(PROC, "plays.rds"))[season_type == "REG" & season <= 2025]
-part <- readRDS(file.path("data", "raw", "participation_2016_2025.rds"))
+plays <- readRDS(file.path(PROC, "plays.rds"))[season_type == "REG" & season <= max(PART_SEASONS)]
+part <- readRDS(PART_FILE)
 d <- merge(plays, part[, .(game_id = nflverse_game_id, play_id, offense_players, defense_players, was_pressure)],
            by = c("game_id", "play_id"), all.x = TRUE)
 d <- d[!is.na(defense_players) & defense_players != ""]
@@ -34,7 +33,7 @@ for (st in stints) {
                              off_in_games_missed = sum(!played), games = uniqueN(game_id),
                              games_played = uniqueN(game_id[played])), by = season][, stint := st$label]
   inplay <- x[played == TRUE]
-  comp <- inplay[competitive(wp)]
+  comp <- inplay[competitive(wp, WP_LO, WP_HI)]
   versions <- list(
     list(name = "1 Raw: on v off, every snap", data = x, type = "raw"),
     list(name = "2 Situation + opponent offense, every snap", data = x, type = "controls"),

@@ -14,7 +14,6 @@ gobd <- fread(file.path(OUT, "great_offense_bad_defense.csv"))
 bys <- fread(file.path(OUT, "parsons_onoff_by_season.csv"))
 hl <- fread(file.path(OUT, "parsons_heavy_lifting.csv"))
 lb <- fread(file.path(OUT, "player_leaderboard.csv"))
-PARSONS <- "00-0036932"
 
 # ---- 1. 2025 and 2026 ------------------------------------------------------------------------
 d <- dal[season %in% FOCUS]
