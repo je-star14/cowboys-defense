@@ -8,22 +8,23 @@ suppressPackageStartupMessages({
   library(data.table)
 })
 source(file.path("R", "features.R"))
+source(file.path("R", "config.R"))
 
-raw_dir <- file.path("data", "raw")
+raw_dir <- RAW
 dir.create(raw_dir, recursive = TRUE, showWarnings = FALSE)
 
-pbp <- rbindlist(lapply(2016:2026, function(s) {
+pbp <- rbindlist(lapply(SEASONS, function(s) {
   d <- as.data.table(load_pbp(s))
   miss <- setdiff(PBP_COLS, names(d))
   if (length(miss)) cat(s, "missing columns:", paste(miss, collapse = ", "), "\n")
   cat(s, nrow(d), "plays\n")
   d[, intersect(PBP_COLS, names(d)), with = FALSE]
 }), fill = TRUE)
-saveRDS(pbp, file.path(raw_dir, "pbp_2016_2026.rds"))
+saveRDS(pbp, PBP_FILE)
 cat("Saved", nrow(pbp), "plays\n")
 print(pbp[season_type == "REG", .(games = uniqueN(game_id), max_week = max(week)), by = season])
 
-part <- rbindlist(lapply(2016:2025, function(s) {
+part <- rbindlist(lapply(PART_SEASONS, function(s) {
   d <- tryCatch(as.data.table(load_participation(s)), error = function(e) NULL)
   if (is.null(d)) { cat(s, "participation not available\n"); return(NULL) }
   keep <- intersect(c("nflverse_game_id", "play_id", "possession_team", "offense_players", "defense_players",
@@ -32,8 +33,8 @@ part <- rbindlist(lapply(2016:2025, function(s) {
   cat(s, nrow(d), "participation rows\n")
   d[, ..keep][, season := s]
 }), fill = TRUE)
-saveRDS(part, file.path(raw_dir, "participation_2016_2025.rds"))
+saveRDS(part, PART_FILE)
 
 players <- as.data.table(load_players())[, .(gsis_id, display_name, position)]
-saveRDS(players, file.path(raw_dir, "players.rds"))
+saveRDS(players, PLAYERS_FILE)
 cat("Done\n")

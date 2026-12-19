@@ -16,12 +16,11 @@ source(file.path("R", "models.R"))
 suppressPackageStartupMessages({ library(Matrix); library(glmnet) })
 
 snaps <- readRDS(file.path(PROC, "def_plays.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+players <- readRDS(PLAYERS_FILE)
 ppw <- fread(file.path(OUT, "conversion_rates.csv"))$points_per_win
 onoff <- fread(file.path(OUT, "player_leaderboard_corrected.csv"))
-PARSONS <- "00-0036932"
 
-d <- snaps[competitive(wp) & !is.na(epa) & nzchar(offense_players) & nzchar(defense_players)]
+d <- snaps[competitive(wp, WP_LO, WP_HI) & !is.na(epa) & nzchar(offense_players) & nzchar(defense_players)]
 d <- d[complete.cases(d[, .(down_f, log_togo, field_bin, score_c, qtr_f, wp_c, late_half, log_drive_play)])]
 d[, row := .I]
 cat("Plays:", nrow(d), "\n")
@@ -63,14 +62,14 @@ beta_at <- function(f, rows, plays) as.numeric(coef(f, s = plays / length(rows))
 mse <- function(a, b) mean((a - b)^2)
 
 # ---- Credited stats, one row per credit --------------------------------------------------------------
-credit_file <- file.path("data", "raw", "pbp_credit_2016_2025.rds")
+credit_file <- file.path(RAW, sprintf("pbp_credit_%d_%d.rds", min(PART_SEASONS), max(PART_SEASONS)))
 if (!file.exists(credit_file)) {   # who got each sack, hit, breakup, target and carry (not in fetch_data.R)
   CREDIT_COLS <- c("game_id", "play_id", "season", "posteam", "defteam", "epa", "play_type", "complete_pass",
                    "sack_player_id", "half_sack_1_player_id", "half_sack_2_player_id", "qb_hit_1_player_id",
                    "qb_hit_2_player_id", "tackle_for_loss_1_player_id", "tackle_for_loss_2_player_id",
                    "pass_defense_1_player_id", "pass_defense_2_player_id", "interception_player_id",
                    "forced_fumble_player_1_player_id", "receiver_player_id", "rusher_player_id")
-  saveRDS(rbindlist(lapply(2016:2025, function(s) {
+  saveRDS(rbindlist(lapply(PART_SEASONS, function(s) {
     x <- as.data.table(nflreadr::load_pbp(s)); x[, intersect(CREDIT_COLS, names(x)), with = FALSE]
   }), fill = TRUE), credit_file)
 }
@@ -125,7 +124,7 @@ prior_mean <- function(beta, rates = NULL) {
 }
 
 # ---- Cross-validation, same folds as 10 ---------------------------------------------------------------
-set.seed(2026)
+set.seed(SEED)
 games <- unique(d$game_id)
 fold <- sample(rep(1:5, length.out = length(games)))[match(d$game_id, games)]
 cv <- list()
@@ -159,7 +158,7 @@ fit_version <- function(rows, plays, stats) {
 }
 gi <- unique(d[, .(game_id, season, week)])[order(season, week, game_id)][, parity := seq_len(.N) %% 2]
 par <- gi$parity[match(d$game_id, gi$game_id)]
-q <- stints$on_n >= 1500 & stints$group != "QB"
+q <- stints$on_n >= MIN_ON & stints$group != "QB"
 rel <- rbindlist(lapply(list(list("B. Role pull", bestB, FALSE), list("C. Role + stats pull", bestC, TRUE)), function(v) {
   o <- fit_version(which(par == 1), v[[2]], v[[3]]); e <- fit_version(which(par == 0), v[[2]], v[[3]])
   data.table(version = v[[1]], stints = sum(q), odd_v_even_correlation = cor(o[q], e[q]))

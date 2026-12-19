@@ -17,10 +17,10 @@ source(file.path("R", "analysis_helpers.R"))
 source(file.path("R", "models.R"))
 
 snaps <- readRDS(file.path(PROC, "def_plays.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+players <- readRDS(PLAYERS_FILE)
 ppw <- fread(file.path(OUT, "conversion_rates.csv"))$points_per_win
 original <- fread(file.path(OUT, "player_leaderboard.csv"))
-comp <- snaps[competitive(wp)]
+comp <- snaps[competitive(wp, WP_LO, WP_HI)]
 
 # ---- Same on/off gaps as 07, for the loosest cutoffs tried (tighter ones are subsets) ---------
 sides <- list(list(side = "Defense", team = "defteam", col = "defense_players", sign = -1),
@@ -39,7 +39,7 @@ gaps <- rbindlist(lapply(sides, function(s) {
 }), fill = TRUE)
 
 # shared = FALSE is the original method. strength multiplies the true-effect variance.
-rank_players <- function(min_on = 1500, min_off = 200, strength = 1, shared = TRUE) {
+rank_players <- function(min_on = MIN_ON, min_off = MIN_OFF, strength = 1, shared = TRUE) {
   d <- gaps[on_n >= min_on & off_n >= min_off]
   cal <- d[, {
     ok <- is.finite(gap_a) & is.finite(gap_b)

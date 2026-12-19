@@ -11,9 +11,8 @@
 
 source(file.path("R", "analysis_helpers.R"))
 source(file.path("R", "models.R"))
-PARSONS <- "00-0036932"
 
-dp <- readRDS(file.path(PROC, "def_plays.rds"))[competitive(wp)]
+dp <- readRDS(file.path(PROC, "def_plays.rds"))[competitive(wp, WP_LO, WP_HI)]
 res_fit <- lm(as.formula(paste("epa ~", SITUATION)), dp)
 dp[, r := epa - predict(res_fit, dp)]
 dp[, r := r - mean(r), by = .(game_id, defteam)]
@@ -29,7 +28,7 @@ pg <- merge(pg, tot, by = c("game_id", "defteam"))
 setorder(pg, pid, defteam, season, week)
 pg[, half := c("a", "b")[(seq_len(.N) - 1) %% 2 + 1], by = .(pid, defteam)]   # odd v even games
 
-players <- readRDS(file.path("data", "raw", "players.rds"))
+players <- readRDS(PLAYERS_FILE)
 FRONT <- c("DE", "DT", "DL", "NT", "LB", "OLB", "ILB", "MLB")
 
 summarise_pool <- function(by, min_on, min_off) {
@@ -60,7 +59,7 @@ summarise_pool <- function(by, min_on, min_off) {
 
 # Pool 1: player-team stints (all seasons with that team), regular starters with real rotation.
 pg_stint <- copy(pg)
-st <- summarise_pool(c("pid", "defteam"), min_on = 1500, min_off = 200)
+st <- summarise_pool(c("pid", "defteam"), min_on = MIN_ON, min_off = MIN_OFF)
 # Pool 2: single player-team-seasons (for Parsons' seasons and Green Bay 2025).
 pg <- merge(pg, tot[, .(game_id, defteam)], by = c("game_id", "defteam"))
 ss <- summarise_pool(c("pid", "defteam", "season"), min_on = 400, min_off = 80)

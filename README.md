@@ -230,12 +230,17 @@ The raw figure is mostly noise and selection: a defender's on/off gap in his odd
 
 ## How to run
 ```
+Rscript -e "renv::restore()"
 Rscript R/run_all.R
 ```
-From the project folder. Downloads data on first run (a few minutes), then runs every script and the 41 `testthat` checks (about 5 minutes after the download). Outputs go to `outputs/`, and `outputs/run_log.txt` has the full log.
+From the project folder. `renv::restore()` installs the exact package versions recorded in `renv.lock` (R 4.6.1), once. `run_all.R` downloads data on first run (a few minutes), then runs every script and the 58 `testthat` checks (about 5 minutes after the download). Outputs go to `outputs/`, and `outputs/run_log.txt` has the full log.
+
+**Settings** live in `config.yml`: seasons, the Parsons player id and Dallas seasons, the competitive win-probability range, the snap thresholds for a stint, the random seed and the data and output folders. `R/config.R` reads it and every script gets its settings from there, so a new week or a different threshold is a one-line change in one file. `tests/testthat/test-config.R` checks that the file loads and its values make sense.
 
 | Script | Does |
 |---|---|
+| `config.yml` | Every setting the pipeline uses |
+| `R/config.R` | Reads `config.yml` into the constants the scripts use |
 | `R/fetch_data.R` | Downloads play-by-play, participation and players |
 | `R/features.R` | Pure feature functions (tested in `tests/testthat/test-features.R`) |
 | `R/models.R` | On/off model helpers |
@@ -251,7 +256,7 @@ From the project folder. Downloads data on first run (a few minutes), then runs 
 | `R/10_ridge_plus_minus.R` | Ridge-regression plus-minus leaderboard, cross-validation, odd v even check, Clark and Parsons gap split (about 20 minutes) |
 | `R/11_ridge_stats_prior.R` | Tests a stats-based pull against the position pull (downloads credited stats on first run; about 20 minutes) |
 
-**Not done yet:** GitHub repo with pull requests and CI, and the Vercel dashboard.
+**Not done yet:** the Vercel dashboard.
 
 ## Licence
 

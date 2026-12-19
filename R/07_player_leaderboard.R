@@ -7,9 +7,9 @@ source(file.path("R", "analysis_helpers.R"))
 source(file.path("R", "models.R"))
 
 snaps <- readRDS(file.path(PROC, "def_plays.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+players <- readRDS(PLAYERS_FILE)
 ppw <- fread(file.path(OUT, "conversion_rates.csv"))$points_per_win
-comp <- snaps[competitive(wp)]
+comp <- snaps[competitive(wp, WP_LO, WP_HI)]
 
 # All snaps (not only competitive) per player-team-season, to turn per-play value into a season.
 count_all <- function(col, team_col) {

@@ -21,7 +21,7 @@ logloss <- function(y, p) { p <- pmin(pmax(p, 1e-6), 1 - 1e-6); -mean(y * log(p)
 cv <- rbindlist(lapply(unique(fit_d$season), function(s) {
   tr <- fit_d[season != s]; te <- fit_d[season == s]
   Xtr <- as.matrix(tr[, ..X_COLS]); Xte <- as.matrix(te[, ..X_COLS])
-  set.seed(2026)
+  set.seed(SEED)
   preds <- list(
     `Baseline (home only)` = predict(glm(win ~ home, binomial, tr), te, type = "response"),
     `Logistic regression` = predict(glm(form, binomial, tr), te, type = "response"),
@@ -32,7 +32,7 @@ cv <- rbindlist(lapply(unique(fit_d$season), function(s) {
                                  lgb.Dataset(Xtr, label = tr$win), nrounds = 300), Xte),
     `Random forest` = predict(ranger(factor(win) ~ ., data = tr[, c(X_COLS, "win"), with = FALSE],
                                      probability = TRUE, num.trees = 500, min.node.size = 20,
-                                     seed = 2026, num.threads = 1), te)$predictions[, "1"])
+                                     seed = SEED, num.threads = 1), te)$predictions[, "1"])
   rbindlist(lapply(names(preds), function(m) data.table(season = s, model = m, y = te$win, p = preds[[m]])))
 }))
 comp <- cv[, .(log_loss = logloss(y, p), brier = mean((y - p)^2), accuracy = mean((p > 0.5) == y)), by = model][order(log_loss)]
@@ -125,7 +125,7 @@ py <- ts2[team == "DAL", .(season, games, wins, pf, pa, lg_pa = lg_pa_pg * games
 print(py); fwrite(py, file.path(OUT, "pythag_check.csv"))
 
 # Points-to-wins conversion used for Question 2 (wins per point of season point differential).
-wpp <- ts[season < 2026, wins_per_point(wins, games, pf, pa)]
+wpp <- ts[season < max(SEASONS), wins_per_point(wins, games, pf, pa)]
 fwrite(data.table(wins_per_point = wpp, points_per_win = 1 / wpp, exponent = expo),
        file.path(OUT, "conversion_rates.csv"))
 cat("Points per win:", round(1 / wpp, 1), "\n")
